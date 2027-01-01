@@ -65,6 +65,19 @@ sample_mutation
 MutationResult
 ```
 
+### Optional mutations
+
+`GuidedInsertMutation` comes with the package but is not in the default list. Add it
+with a weight, as for a mutation of your own:
+
+```julia
+options = Options(; mutations=[GuidedInsertMutation() => 0.02])
+```
+
+```@docs
+GuidedInsertMutation
+```
+
 ## Custom Crossovers
 
 Define a custom crossover by subtyping `AbstractCrossover`, implementing

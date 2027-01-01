@@ -24,6 +24,7 @@ export Population,
     RandomizeMutation,
     OptimizeMutation,
     DoNothingMutation,
+    GuidedInsertMutation,
     AbstractCrossover,
     SubtreeCrossover,
     AdaptiveParsimonyPlugin,
@@ -255,6 +256,7 @@ using DispatchDoctor: @stable, @unstable
     include("Tracing.jl")
     include("ExpressionBuilder.jl")
     include("Mutate.jl")
+    include("GuidedInsert.jl")
     include("Crossover.jl")
     include("RegularizedEvolution.jl")
     include("SingleIteration.jl")
@@ -398,6 +400,7 @@ using .HallOfFameModule:
     string_dominating_pareto_curve,
     update_hall_of_fame!
 using .MutateModule: mutate!, condition_mutation_weights!, MutationResult
+using .GuidedInsertModule: GuidedInsertMutation
 using .CrossoverModule: crossover, CrossoverResult
 using .SingleIterationModule: s_r_cycle, optimize_and_simplify_population
 using .ProgressBarsModule: WrappedProgressBar

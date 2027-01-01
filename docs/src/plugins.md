@@ -164,7 +164,7 @@ Available mutation types: `ConstantMutation`, `OperatorMutation`,
 `InsertNodeMutation`, `DeleteNodeMutation`, `FormConnectionMutation`,
 `BreakConnectionMutation`, `RotateTreeMutation`, `BacksolveMutation`,
 `SimplifyMutation`, `RandomizeMutation`, `OptimizeMutation`,
-`DoNothingMutation`.
+`DoNothingMutation`, `GuidedInsertMutation`.
 
 ## Built-in plugins
 
