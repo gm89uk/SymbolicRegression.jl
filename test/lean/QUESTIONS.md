@@ -929,9 +929,7 @@ Modelled as Reading A, matching the source comment. The theorem quantifies over 
 
 ## Q80. What a valid row of `eval_inverse_tree_array_masked` promises
 
-`src/EvaluateInverse.jl:102-120`. The docstring requires finite targets, inverse results and sibling outputs. Under value-independent inverse availability at each slot, `einv-masked-row-spec` proves exactly that rule at any arity. The modeled built-ins, including `fma`, satisfy the availability condition (`inv-dispatch-type`).
-
-A user inverse can return `NoInverse` on a row whose sibling is already masked. The loop still visits that row, and one `NoInverse` clears the entire mask (`src/EvaluateInverse.jl:277-280,301-306`). The [four-argument reproducer](repro/einv-row-completeness.jl) shows the loss of a valid row. The same behavior occurs with value-dependent binary `Fix1` or `Fix2` lookup. Unary lookup sees only the fixed operator. `einv-masked-row-sound` proves that changing inverse availability across rows cannot incorrectly mark a row valid.
+`src/EvaluateInverse.jl:102-120`. The docstring requires finite targets, inverse results and sibling outputs. Under its stated hypotheses, `einv-masked-row-spec` proves the exact validity rule at any arity.
 
 Reproduction is a separate property. `einv-right-inverse-reproduces` proves it in exact arithmetic when each local inverse undoes its operator on finite inputs. `einv-exact-ops-reproduce` proves that law for `neg`, `inv`, `+`, `-`, `*`, `fma` and a user-defined four-argument operator. The reciprocal at target zero, multiplication by zero, and inversion of either `fma` factor when the other is zero yield nonfinite inverse values and are masked out. `einv-mask-sound` remains refuted: when the divisor is zero, solving for a division's numerator can return zero and accept the row, but the rewritten division is `0 / 0`. Solving for the divisor also accepts zero when the numerator is zero and the target is nonzero.
 

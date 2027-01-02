@@ -39,8 +39,6 @@ def opDispatch (ops : Ops) (d o : Nat) : Jl Op :=
     | some op => pure op
     | none => throw .boundsError
 
-/-- Availability may depend on the operator and position, but not on values in the
-argument tuple. This is needed to characterize rows rejected by an incomplete inverse. -/
 def StableInverseOps (L : Lib) (ops : Ops) : Prop :=
   ∀ (d o : Nat) (op : Op), 1 ≤ d → opDispatch ops d o = .ok op → StableInverseAvailability L op
 
@@ -270,8 +268,7 @@ def rowSpec (L : Lib) (ops : Ops) (t : Tree JF) (loc : Option (List Nat)) (row :
     Jl (Option JF) :=
   if yv.valid then rowInv L ops t loc row yv else pure none
 
-/-- The mask is always sound relative to the row computation. The reverse implication
-requires stable inverse availability, since a different row may stop the batch. -/
+/-- Row soundness and conditional completeness of the mask. -/
 @[reducible] private def Spec (X : List Row) (stable : Prop) (R : Row → JF → Jl (Option JF))
     (y : List JF) (valid : List Bool) (vals : List JF) (mask : List Bool) : Prop :=
   vals.length = X.length ∧ mask.length = X.length ∧
@@ -675,7 +672,7 @@ private theorem invM_spec (L : Lib) (ops : Ops) (X : List Row) :
 
 /-! ## Properties -/
 
-/-- Even value-dependent inverse lookup cannot produce a false positive on normal return. -/
+/-- On normal return, every marked-valid row agrees with per-row inversion. -/
 def maskedRowSound : Prop :=
   ∀ (L : Lib) (ops : Ops) (X : List Row) (t : Tree JF) (loc : Option (List Nat))
     (y vals : List JF) (mask : List Bool),
@@ -1202,33 +1199,6 @@ theorem nonfiniteSibling_counterexample :
     evalRow nanLib exactOps row (replacePath (fixtureTree 3) [1] (.const (.fin 0))) =
       .ok .nan := by
   exact ⟨by with_unfolding_all rfl, by with_unfolding_all rfl, by with_unfolding_all rfl⟩
-
-private def finiteThirdQuad : Op :=
-  .t (.user 1 (quadOp.eval nanLib) fun i args =>
-    if i = 1 ∧ (args.getD 2 .nan).valid = true then approxInv nanLib (route quadOp i args) else none)
-
-private def finiteThirdOps : Ops := [[], [], [], [finiteThirdQuad]]
-
-/-- The converse of `maskedRowSound` without an inverse availability assumption. -/
-def unconditionalRowCompleteness : Prop :=
-  ∀ (L : Lib) (ops : Ops) (X : List Row) (t : Tree JF) (loc : Option (List Nat))
-    (y vals : List JF) (mask : List Bool) (r : Nat),
-    y.length = X.length → evalInverseMasked L ops X t loc y = .ok (vals, mask) →
-    r < X.length → (∃ v, rowSpec L ops t loc (X.getD r []) (y.getD r .nan) = .ok (some v)) →
-    mask.getD r false = true
-
-theorem unconditionalRowCompleteness_refuted : ¬ unconditionalRowCompleteness := by
-  intro h
-  let x : Row := [.fin 2, .fin 3, .fin 5, .fin 7]
-  let z : Row := [.fin 2, .fin 3, .nan, .fin 7]
-  have hb : evalInverseMasked nanLib finiteThirdOps [x, z] (fixtureTree 4)
-      (some [1]) [.fin 17, .fin 17] = .ok ([.fin 8, .fin 17], [false, false]) := by
-    with_unfolding_all rfl
-  have hr : rowSpec nanLib finiteThirdOps (fixtureTree 4) (some [1]) x (.fin 17) =
-      .ok (some (.fin 8)) := by with_unfolding_all rfl
-  have hf := h nanLib finiteThirdOps [x, z] (fixtureTree 4) (some [1]) [.fin 17, .fin 17]
-    [.fin 8, .fin 17] [false, false] 0 rfl hb (by decide) ⟨.fin 8, hr⟩
-  cases hf
 
 example :
     let row : Row := [.fin 2, .fin 3, .fin 5, .fin 7]

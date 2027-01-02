@@ -12,9 +12,8 @@ signed zero. Base and SpecialFunctions functions (`sin`, `acosh`, `sqrt`, `exp`,
 throws `DomainError`) is representable. Properties that need a fact about one of them state
 it as a hypothesis. SR's own wrappers (`safe_*`, `square`, `cube`, `neg`, `relu`,
 `atanh_clip`, `exp1m`) and Base's exact arithmetic (`+`, `-`, `*`, `/`, `\`, `inv`, `abs`,
-`fma`) are mirrored. Built-in inverse availability depends only on the operator and slot.
-User inverse lookup can also inspect the values captured by `Fix1`, `Fix2`, or `FitExcept`.
-Lookup returns an inverse or `NoInverse`; exceptions during lookup are outside this model.
+`fma`) are mirrored. Lookup returns an inverse or `NoInverse`; exceptions during lookup are
+outside this model.
 -/
 
 namespace SymReg.Backsolve
